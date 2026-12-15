@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="my" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ရွှေတောင်သူ - ခေတ်မီစိုက်ပျိုးရေးနှင့် သီးနှံပေါက်ဈေး ဝဘ်ဆိုဒ်</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        agri: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                            950: '#052e16',
+                        }
+                    },
+                    fontFamily: {
+                        padauk: ['"Padauk"', '"Noto Sans Myanmar"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts for Myanmar -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Padauk', 'Noto Sans Myanmar', sans-serif;
+            line-height: 1.8;
+        }
+        .myanmar-text {
+            line-height: 1.9;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #16a34a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #15803d;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchMainView('public')">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-agri-500 to-agri-700 flex items-center justify-center text-white shadow-md shadow-agri-600/20">
+                        <i class="fa-solid fa-seedling text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold text-agri-700 dark:text-agri-400 tracking-tight">ရွှေတောင်သူ</h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">ခေတ်မီစိုက်ပျိုးရေး နည်းပညာနှင့် ဈေးကွက်</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <nav id="publicNavLinks" class="hidden md:flex items-center gap-6 text-sm font-semibold">
+                    <a href="#home" onclick="switchMainView('public')" class="hover:text-agri-600 dark:hover:text-agri-400 transition-colors py-2">ပင်မစာမျက်နှာ</a>
+                    <a href="#articles" onclick="switchMainView('public')" class="hover:text-agri-600 dark:hover:text-agri-400 transition-colors py-2">စိုက်ပျိုးနည်းပညာများ</a>
+                    <a href="#market" onclick="switchMainView('public')" class="hover:text-agri-600 dark:hover:text-agri-400 transition-colors py-2">နေ့စဉ်သီးနှံပေါက်ဈေး</a>
+                    <a href="#inquiry" onclick="switchMainView('public')" class="hover:text-agri-600 dark:hover:text-agri-400 transition-colors py-2">အကြံဉာဏ်တောင်းခံရန်</a>
+                </nav>
+
+                <!-- Right Actions: Theme Toggle & Admin Button -->
+                <div class="flex items-center gap-3">
+                    <!-- Dark / Light Mode Toggle -->
+                    <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700 flex items-center gap-2 text-sm font-medium">
+                        <i id="themeIcon" class="fa-solid fa-moon text-base"></i>
+                        <span id="themeText" class="hidden sm:inline">Dark Mode</span>
+                    </button>
+
+                    <!-- Admin Panel Button -->
+                    <button id="adminNavBtn" onclick="handleAdminButtonClick()" class="px-4 py-2.5 rounded-xl bg-agri-600 hover:bg-agri-700 text-white font-semibold text-sm shadow-sm shadow-agri-600/20 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span id="adminBtnText">Admin Panel</span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Dropdown Menu -->
+            <div id="mobileMenu" class="hidden md:hidden pb-4 border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2">
+                <a href="#home" onclick="switchMainView('public'); toggleMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">ပင်မစာမျက်နှာ</a>
+                <a href="#articles" onclick="switchMainView('public'); toggleMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">စိုက်ပျိုးနည်းပညာများ</a>
+                <a href="#market" onclick="switchMainView('public'); toggleMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">နေ့စဉ်သီးနှံပေါက်ဈေး</a>
+                <a href="#inquiry" onclick="switchMainView('public'); toggleMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">အကြံဉာဏ်တောင်းခံရန်</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- PUBLIC WEBSITE VIEW                        -->
+    <!-- ========================================== -->
+    <main id="publicView" class="flex-grow">
+        
+        <!-- Hero Section -->
+        <section id="home" class="relative overflow-hidden bg-gradient-to-b from-agri-900 via-agri-800 to-slate-900 text-white py-16 sm:py-24">
+            <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#4ade80_1px,transparent_1px)] [background-size:24px_24px]"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-agri-500/20 border border-agri-400/30 text-agri-200 text-xs sm:text-sm font-medium">
+                            <span class="w-2 h-2 rounded-full bg-agri-400 animate-pulse"></span>
+                            တောင်သူလယ်သမားများအတွက် အားထားရာ ဒစ်ဂျစ်တယ်စင်တာ
+                        </div>
+                        <h2 class="text-3xl sm:text-5xl font-bold leading-tight myanmar-text">
+                            ခေတ်မီစိုက်ပျိုးရေး နည်းပညာများဖြင့် <span class="text-agri-400">သီးနှံအထွက်နှုန်း</span> တိုးတက်စေရန်
+                        </h2>
+                        <p class="text-slate-200 text-base sm:text-lg max-w-2xl myanmar-text">
+                            ရာသီဥတုနှင့် လိုက်လျောညီထွေရှိသော စိုက်ပျိုးနည်းစနစ်များ၊ ပိုးမွှားရောဂါ ကာကွယ်နှိမ်နင်းနည်းများ၊ သဘာဝမြေဩဇာပြုလုပ်နည်းများနှင့် နေ့စဉ်ပြောင်းလဲနေသော သီးနှံပေါက်ဈေးများကို တစ်နေရာတည်းတွင် လေ့လာနိုင်ပါပြီ။
+                        </p>
+                        <div class="flex flex-wrap gap-4 pt-2">
+                            <a href="#articles" class="px-6 py-3.5 rounded-xl bg-agri-500 hover:bg-agri-400 text-slate-950 font-bold shadow-lg shadow-agri-500/25 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-book-open"></i>
+                                စိုက်ပျိုးနည်းများ ဖတ်ရှုရန်
+                            </a>
+                            <a href="#market" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold backdrop-blur-sm border border-white/20 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-chart-line"></i>
+                                နေ့စဉ်ပေါက်ဈေးကြည့်ရန်
+                            </a>
+                        </div>
+                        
+                        <!-- Quick Stats -->
+                        <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10">
+                            <div>
+                                <p id="statArticlesCount" class="text-2xl sm:text-3xl font-bold text-agri-400">6+</p>
+                                <p class="text-xs sm:text-sm text-slate-300">စိုက်ပျိုးရေးဆောင်းပါး</p>
+                            </div>
+                            <div>
+                                <p id="statCropsCount" class="text-2xl sm:text-3xl font-bold text-amber-400">6+</p>
+                                <p class="text-xs sm:text-sm text-slate-300">သီးနှံပေါက်ဈေးများ</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl sm:text-3xl font-bold text-emerald-300">၂၄ နာရီ</p>
+                                <p class="text-xs sm:text-sm text-slate-300">အခမဲ့ အကြံပေးဝန်ဆောင်မှု</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hero Highlight Card -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 shadow-2xl space-y-5">
+                            <div class="flex items-center justify-between border-b border-white/15 pb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center">
+                                        <i class="fa-solid fa-sun-plant-wilt text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-white">ယနေ့ တောင်သူ့သတိပေးချက်</h3>
+                                        <p class="text-xs text-slate-300">စိုက်ပျိုးရေးဦးစီးဌာန အကြံပြုချက်</p>
+                                    </div>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold">အရေးကြီး</span>
+                            </div>
+                            <div class="space-y-3 text-sm text-slate-200 myanmar-text">
+                                <div class="p-3.5 rounded-2xl bg-black/25 border border-white/10 flex gap-3 items-start">
+                                    <i class="fa-solid fa-bug text-amber-400 mt-1"></i>
+                                    <p>မိုးနှောင်းကာလ စပါးခင်းများတွင် <strong>ဖြုတ်ညိုပိုး</strong> ကျရောက်တတ်သဖြင့် ပင်ခြေကို နေ့စဉ်စစ်ဆေးပါ။</p>
+                                </div>
+                                <div class="p-3.5 rounded-2xl bg-black/25 border border-white/10 flex gap-3 items-start">
+                                    <i class="fa-solid fa-droplet text-sky-400 mt-1"></i>
+                                    <p>ဆောင်းသီးနှံ ပဲမျိုးစုံ စိုက်ပျိုးရာတွင် မြေတွင်းအစိုဓာတ် မဆုံးရှုံးစေရန် အချိန်မီ ထွန်ယက်စိုက်ပျိုးပါ။</p>
+                                </div>
+                                <div class="p-3.5 rounded-2xl bg-black/25 border border-white/10 flex gap-3 items-start">
+                                    <i class="fa-solid fa-flask text-agri-400 mt-1"></i>
+                                    <p>ဓာတုမြေဩဇာ အလွန်အကျွံသုံးစွဲခြင်းအစား သဘာဝမြေဆွေးနှင့် တွဲဖက်အသုံးပြုပါ။</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Crop Guides & Articles Section -->
+        <section id="articles" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                <div>
+                    <span class="text-agri-600 dark:text-agri-400 font-bold text-sm uppercase tracking-wider">ဗဟုသုတနှင့် နည်းပညာ</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold mt-1">သီးနှံစိုက်ပျိုးနည်းနှင့် ပိုးမွှားကာကွယ်နည်းများ</h2>
+                </div>
+                <!-- Search Input -->
+                <div class="relative w-full md:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="articleSearchInput" oninput="renderArticles()" placeholder="သီးနှံအမည် သို့မဟုတ် နည်းပညာရှာရန်..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-agri-500 text-sm">
+                </div>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="categoryFilterContainer" class="flex flex-wrap gap-2 mb-8">
+                <button onclick="setCategoryFilter('all')" data-cat="all" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-agri-600 text-white shadow-sm transition-all">အားလုံး</button>
+                <button onclick="setCategoryFilter('စပါး')" data-cat="စပါး" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-agri-500 transition-all">🌾 စပါး</button>
+                <button onclick="setCategoryFilter('ပဲမျိုးစုံ')" data-cat="ပဲမျိုးစုံ" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-agri-500 transition-all">🌱 ပဲမျိုးစုံ</button>
+                <button onclick="setCategoryFilter('ဟင်းသီးဟင်းရွက်')" data-cat="ဟင်းသီးဟင်းရွက်" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-agri-500 transition-all">🥬 ဟင်းသီးဟင်းရွက်</button>
+                <button onclick="setCategoryFilter('သစ်သီးဝလံ')" data-cat="သစ်သီးဝလံ" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-agri-500 transition-all">🥭 သစ်သီးဝလံ</button>
+                <button onclick="setCategoryFilter('မြေဩဇာနှင့်ပိုးမွှား')" data-cat="မြေဩဇာနှင့်ပိုးမွှား" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-agri-500 transition-all">🛡️ မြေဩဇာနှင့်ပိုးမွှား</button>
+            </div>
+
+            <!-- Articles Grid -->
+            <div id="articlesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- Daily Market Prices Section -->
+        <section id="market" class="py-16 bg-slate-100/80 dark:bg-slate-900/50 border-y border-slate-200 dark:border-slate-800 transition-colors">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+                    <div>
+                        <span class="text-agri-600 dark:text-agri-400 font-bold text-sm uppercase tracking-wider">ဈေးကွက်သတင်းအချက်အလက်</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mt-1">နေ့စဉ်သီးနှံပေါက်ဈေးများ</h2>
+                    </div>
+                    <div class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <i class="fa-regular fa-clock text-agri-600 dark:text-agri-400"></i>
+                        <span>နောက်ဆုံးမွမ်းမံချိန် - ယနေ့ နံနက် (၉:၀၀) နာရီ</span>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 text-sm">
+                                    <th class="py-4 px-6 font-bold">သီးနှံအမည်</th>
+                                    <th class="py-4 px-6 font-bold">ဈေးကွက်ဒေသ</th>
+                                    <th class="py-4 px-6 font-bold">ရေတွက်ပုံ (ယူနစ်)</th>
+                                    <th class="py-4 px-6 font-bold">ပေါက်ဈေး (ကျပ်)</th>
+                                    <th class="py-4 px-6 font-bold">ဈေးနှုန်းအခြေအနေ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="publicMarketTableBody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm sm:text-base">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Farmer Inquiry & Contact Section -->
+        <section id="inquiry" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                <div class="lg:col-span-5 space-y-5">
+                    <span class="text-agri-600 dark:text-agri-400 font-bold text-sm uppercase tracking-wider">အခမဲ့ ဆွေးနွေးတိုင်ပင်ရန်</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold">စိုက်ပျိုးရေး အမေးအဖြေနှင့် အကြံဉာဏ်တောင်းခံရန်</h2>
+                    <p class="text-slate-600 dark:text-slate-400 myanmar-text">
+                        သင့်စိုက်ခင်းတွင် ကြုံတွေ့နေရသော ပိုးမွှားရောဂါပြဿနာများ၊ မြေဩဇာအချိုးအစား သုံးစွဲပုံများနှင့် မျိုးစေ့ရွေးချယ်မှုဆိုင်ရာ သိလိုသည်များကို ပေးပို့မေးမြန်းနိုင်ပါသည်။ စိုက်ပျိုးရေးပညာရှင်များက Admin Panel မှတစ်ဆင့် စိစစ်ဖြေကြားပေးပါမည်။
+                    </p>
+                    <div class="space-y-4 pt-2">
+                        <div class="flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            <div class="w-12 h-12 rounded-xl bg-agri-100 dark:bg-agri-900/50 text-agri-600 dark:text-agri-400 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-phone-volume"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">တောင်သူ့အရေးပေါ် ဖုန်းလိုင်း</p>
+                                <p class="font-bold text-base">၀၉-၇၉၀ ၁၂၃ ၄၅၆ (ရုံးချိန်အတွင်း)</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            <div class="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">ရုံးချုပ်တည်နေရာ</p>
+                                <p class="font-bold text-base">စိုက်ပျိုးရေးနည်းပညာစင်တာ၊ နေပြည်တော် / ရန်ကုန်</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-paper-plane text-agri-600 dark:text-agri-400"></i>
+                        မေးမြန်းလိုသည်များ ပေးပို့ရန်
+                    </h3>
+                    <form id="farmerInquiryForm" onsubmit="submitInquiry(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold mb-1.5">တောင်သူအမည် <span class="text-rose-500">*</span></label>
+                                <input type="text" id="inqName" required placeholder="ဥပမာ - ဦးအောင်မြင့်" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-agri-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-1.5">ဆက်သွယ်ရန် ဖုန်းနံပါတ် <span class="text-rose-500">*</span></label>
+                                <input type="text" id="inqPhone" required placeholder="ဥပမာ - ၀၉-xxxxxxxxx" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-agri-500">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold mb-1.5">တိုင်းဒေသကြီး / မြို့နယ်</label>
+                                <input type="text" id="inqLocation" placeholder="ဥပမာ - ပဲခူးတိုင်း၊ ပြည်မြို့နယ်" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-agri-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-1.5">စိုက်ပျိုးထားသော သီးနှံ</label>
+                                <select id="inqCrop" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-agri-500">
+                                    <option value="စပါး">စပါး</option>
+                                    <option value="ပဲမျိုးစုံ">ပဲမျိုးစုံ</option>
+                                    <option value="ဟင်းသီးဟင်းရွက်">ဟင်းသီးဟင်းရွက်</option>
+                                    <option value="သစ်သီးဝလံ">သစ်သီးဝလံ</option>
+                                    <option value="အခြားသီးနှံ">အခြားသီးနှံ</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-1.5">ကြုံတွေ့နေရသော ပြဿနာ / မေးမြန်းလိုသည့်အကြောင်းအရာ <span class="text-rose-500">*</span></label>
+                            <textarea id="inqMessage" rows="4" required placeholder="သီးနှံပင်၏ အရွက်ဝါခြင်း၊ ပိုးကျခြင်း သို့မဟုတ် မြေဩဇာသုံးစွဲပုံအကြောင်း အသေးစိတ်ရေးသားပေးပါ..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-agri-500"></textarea>
+                        </div>
+                        <button type="submit" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-agri-600 hover:bg-agri-700 text-white font-bold shadow-md shadow-agri-600/20 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            မေးခွန်းပေးပို့မည်
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Public Q&A Display Board (တောင်သူများ မေးထားသော မေးခွန်းများနှင့် Admin ၏ အကြံပြုဖြေကြားချက်များ) -->
+            <div class="mt-16 pt-12 border-t border-slate-200 dark:border-slate-800">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <span class="text-agri-600 dark:text-agri-400 font-bold text-sm uppercase tracking-wider">အများပြည်သူ လေ့လာဖတ်ရှုနိုင်ရန်</span>
+                        <h3 class="text-2xl sm:text-3xl font-bold mt-1 flex items-center gap-2.5">
+                            <i class="fa-solid fa-comments text-agri-600 dark:text-agri-400"></i>
+                            တောင်သူ့အမေးနှင့် ပညာရှင်အဖြေများ
+                        </h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                            တောင်သူများ မေးမြန်းထားသော မေးခွန်းများနှင့် Admin / စိုက်ပျိုးရေးပညာရှင်များ ပြန်လည်ဖြေကြားထားသော အကြံပြုချက်များကို ဤနေရာတွင် ဖတ်ရှုနိုင်ပါသည်။
+                        </p>
+                    </div>
+
+                    <!-- Filter & Search for Public Q&A -->
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <button onclick="setPublicQaFilter('all')" data-qafilter="all" class="qa-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-agri-600 text-white shadow-sm transition-all">အားလုံး</button>
+                            <button onclick="setPublicQaFilter('answered')" data-qafilter="answered" class="qa-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-agri-600 transition-all">✅ ဖြေကြားပြီး</button>
+                            <button onclick="setPublicQaFilter('pending')" data-qafilter="pending" class="qa-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-agri-600 transition-all">⏳ စိစစ်ဆဲ</button>
+                        </div>
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="publicQaSearchInput" oninput="renderPublicQAList()" placeholder="မေးခွန်း/သီးနှံ ရှာရန်..." class="w-full sm:w-56 pl-8 pr-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-agri-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Public Q&A Cards List -->
+                <div id="publicQAList" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- EMAIL-RESTRICTED ADMIN PANEL VIEW          -->
+    <!-- ========================================== -->
+    <section id="adminView" class="hidden flex-grow py-10 bg-slate-100 dark:bg-slate-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Admin Header Banner -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="flex items-start sm:items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-agri-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-md">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-2xl font-bold">စီမံခန့်ခွဲသူ စင်တာ (Admin Panel)</h2>
+                            <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-1">
+                                <i class="fa-solid fa-lock text-[10px]"></i> Email Restricted
+                            </span>
+                        </div>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                            လက်ရှိဝင်ရောက်ထားသော Admin Email: <strong id="currentLoggedInAdminEmail" class="text-agri-600 dark:text-agri-400"></strong>
+                        </p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="switchMainView('public')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-globe"></i> ဝဘ်ဆိုဒ်သို့ ပြန်သွားရန်
+                    </button>
+                    <button onclick="logoutAdmin()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition-all flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-right-from-bracket"></i> ထွက်မည် (Logout)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Navigation Tabs -->
+            <div class="flex flex-wrap gap-2 mb-8 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <button onclick="switchAdminTab('articles')" id="tabBtn-articles" class="admin-tab-btn px-5 py-2.5 rounded-xl font-bold text-sm bg-agri-600 text-white shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-newspaper"></i> ဆောင်းပါးများ စီမံရန်
+                </button>
+                <button onclick="switchAdminTab('market')" id="tabBtn-market" class="admin-tab-btn px-5 py-2.5 rounded-xl font-bold text-sm bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-sack-dollar"></i> သီးနှံပေါက်ဈေးများ ပြင်ရန်
+                </button>
+                <button onclick="switchAdminTab('inquiries')" id="tabBtn-inquiries" class="admin-tab-btn px-5 py-2.5 rounded-xl font-bold text-sm bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-comments"></i> တောင်သူ့မေးခွန်းများ <span id="inquiryBadgeCount" class="px-2 py-0.5 text-xs rounded-full bg-amber-500 text-slate-950 font-extrabold">2</span>
+                </button>
+                <button onclick="switchAdminTab('security')" id="tabBtn-security" class="admin-tab-btn px-5 py-2.5 rounded-xl font-bold text-sm bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-envelope-circle-check"></i> Admin Email ကန့်သတ်ချက်ပြင်ရန်
+                </button>
+            </div>
+
+            <!-- TAB 1: Manage Articles -->
+            <div id="adminTab-articles" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Add/Edit Article Form -->
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm h-fit">
+                    <h3 id="articleFormTitle" class="text-lg font-bold mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-plus-circle text-agri-600"></i> စိုက်ပျိုးရေးဆောင်းပါး အသစ်တင်ရန်
+                    </h3>
+                    <form id="adminArticleForm" onsubmit="saveArticle(event)" class="space-y-4">
+                        <input type="hidden" id="editArticleId" value="">
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">ဆောင်းပါးခေါင်းစဉ် <span class="text-rose-500">*</span></label>
+                            <input type="text" id="artTitle" required placeholder="ဥပမာ - မိုးစပါး အထွက်တိုးစိုက်ပျိုးနည်း" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-agri-500">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-semibold mb-1">ကဏ္ဍ (Category)</label>
+                                <select id="artCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-agri-500">
+                                    <option value="စပါး">စပါး</option>
+                                    <option value="ပဲမျိုးစုံ">ပဲမျိုးစုံ</option>
+                                    <option value="ဟင်းသီးဟင်းရွက်">ဟင်းသီးဟင်းရွက်</option>
+                                    <option value="သစ်သီးဝလံ">သစ်သီးဝလံ</option>
+                                    <option value="မြေဩဇာနှင့်ပိုးမွှား">မြေဩဇာနှင့်ပိုးမွှား</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-1">ဖတ်ရှုချိန် (ခန့်မှန်း)</label>
+                                <input type="text" id="artReadTime" value="၅ မိနစ် ဖတ်ရှုရန်" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-agri-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">ဓာတ်ပုံ URL (Image Link)</label>
+                            <input type="url" id="artImage" placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-agri-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">အကျဉ်းချုပ် (Summary) <span class="text-rose-500">*</span></label>
+                            <textarea id="artSummary" rows="2" required placeholder="ဆောင်းပါးအကျဉ်းချုပ်..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-agri-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">ဆောင်းပါးအပြည့်အစုံ <span class="text-rose-500">*</span></label>
+                            <textarea id="artContent" rows="5" required placeholder="အသေးစိတ်စိုက်ပျိုးနည်းအဆင့်ဆင့်ကို ရေးသားပါ..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-agri-500"></textarea>
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-agri-600 hover:bg-agri-700 text-white font-bold text-sm transition-all">
+                                <i class="fa-solid fa-floppy-disk mr-1"></i> သိမ်းဆည်းမည်
+                            </button>
+                            <button type="button" onclick="resetArticleForm()" class="py-2.5 px-4 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-sm">
+                                ပြန်စမည်
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Articles List in Admin -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <h3 class="text-lg font-bold mb-4">လက်ရှိတင်ထားသော ဆောင်းပါးများ</h3>
+                        <div id="adminArticlesList" class="space-y-3">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Manage Market Prices -->
+            <div id="adminTab-market" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm h-fit">
+                    <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-tags text-agri-600"></i> သီးနှံပေါက်ဈေး အသစ်ထည့်/ပြင်ရန်
+                    </h3>
+                    <form id="adminMarketForm" onsubmit="saveMarketPrice(event)" class="space-y-4">
+                        <input type="hidden" id="editMarketId" value="">
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">သီးနှံအမည် <span class="text-rose-500">*</span></label>
+                            <input type="text" id="mktCrop" required placeholder="ဥပမာ - မတ်ပဲ (FAQ)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">ဈေးကွက်ဒေသ <span class="text-rose-500">*</span></label>
+                            <input type="text" id="mktRegion" required placeholder="ဥပမာ - ရန်ကုန် (ဘုရင့်နောင်)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">ရေတွက်ပုံ ယူနစ် <span class="text-rose-500">*</span></label>
+                            <input type="text" id="mktUnit" required placeholder="ဥပမာ - ၁ တင်း / ၁ ပိဿာ / ၁ တန်" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">ပေါက်ဈေး (ကျပ်) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="mktPrice" required placeholder="ဥပမာ - ၉၈,၅၀၀ ကျပ်" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">ဈေးနှုန်းအခြေအနေ</label>
+                            <select id="mktTrend" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                <option value="up">ဈေးတက် (▲)</option>
+                                <option value="down">ဈေးကျ (▼)</option>
+                                <option value="stable">ဈေးငြိမ် (▬)</option>
+                            </select>
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-agri-600 hover:bg-agri-700 text-white font-bold text-sm">
+                                သိမ်းဆည်းမည်
+                            </button>
+                            <button type="button" onclick="resetMarketForm()" class="py-2.5 px-4 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-semibold">
+                                ပြန်စမည်
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-8 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
+                    <h3 class="text-lg font-bold mb-4">လက်ရှိ သီးနှံပေါက်ဈေးစာရင်း</h3>
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                                <th class="py-3 px-3">သီးနှံ</th>
+                                <th class="py-3 px-3">ဒေသ</th>
+                                <th class="py-3 px-3">ယူနစ်</th>
+                                <th class="py-3 px-3">ပေါက်ဈေး</th>
+                                <th class="py-3 px-3">အခြေအနေ</th>
+                                <th class="py-3 px-3 text-right">ပြင်ရန်/ဖျက်ရန်</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminMarketTableBody" class="divide-y divide-slate-200 dark:divide-slate-800">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 3: Farmer Inquiries -->
+            <div id="adminTab-inquiries" class="hidden bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <h3 class="text-lg font-bold mb-4">တောင်သူများ ပေးပို့ထားသော မေးမြန်းချက်များ</h3>
+                <div id="adminInquiriesList" class="space-y-4">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- TAB 4: Admin Email Security Settings -->
+            <div id="adminTab-security" class="hidden max-w-2xl bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold">Admin ဝင်ရောက်ခွင့် Email ကန့်သတ်ချက်</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">ဤနေရာတွင် သတ်မှတ်ထားသော Email တစ်ခုတည်းဖြင့်သာ Admin Panel သို့ ဝင်ရောက်နိုင်ပါမည်။</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-agri-50 dark:bg-agri-950/60 border border-agri-200 dark:border-agri-800 text-sm space-y-1">
+                    <p class="text-slate-600 dark:text-slate-300">လက်ရှိ ခွင့်ပြုထားသော တစ်ခုတည်းသော Admin Email:</p>
+                    <p id="securityCurrentAllowedEmail" class="text-lg font-bold text-agri-700 dark:text-agri-400 font-mono"></p>
+                </div>
+
+                <form onsubmit="updateAuthorizedAdminEmail(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1.5">သင်၏ Admin Email အသစ် ပြောင်းလဲသတ်မှတ်ရန်</label>
+                        <input type="email" id="newAllowedAdminEmailInput" required placeholder="သင့်ကိုယ်ပိုင် email ထည့်ပါ (ဥပမာ - myemail@gmail.com)" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-agri-500 font-mono text-sm">
+                        <p class="text-xs text-slate-500 mt-1.5">သိမ်းဆည်းပြီးပါက ယခုသတ်မှတ်လိုက်သော Email ဖြင့်သာ Admin Panel သို့ ဝင်ရောက်ခွင့်ရရှိတော့မည်ဖြစ်သည်။</p>
+                    </div>
+                    <button type="submit" class="px-6 py-3 rounded-xl bg-agri-600 hover:bg-agri-700 text-white font-bold text-sm shadow-sm transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-shield-check"></i> ဤ Email တစ်ခုတည်းသာ ဝင်ခွင့်ပြုမည်
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: ARTICLE DETAIL VIEW               -->
+    <!-- ========================================== -->
+    <div id="articleDetailModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl my-8 max-h-[90vh] flex flex-col">
+            <div class="relative h-64 sm:h-72 w-full shrink-0 bg-slate-200 dark:bg-slate-800">
+                <img id="modalArtImage" src="" alt="Crop image" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x450/166534/ffffff?text=Shwe+Taung+Thu+Agri'">
+                <button onclick="closeArticleModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-all">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <div class="absolute bottom-4 left-4">
+                    <span id="modalArtCategory" class="px-3.5 py-1 rounded-full bg-agri-600 text-white text-xs font-bold shadow"></span>
+                </div>
+            </div>
+            <div class="p-6 sm:p-8 overflow-y-auto space-y-4">
+                <div class="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+                    <span><i class="fa-regular fa-clock mr-1"></i> <span id="modalArtReadTime"></span></span>
+                    <span><i class="fa-solid fa-circle-check text-agri-600 mr-1"></i> စိုက်ပျိုးရေးပညာရှင် အတည်ပြုပြီး</span>
+                </div>
+                <h2 id="modalArtTitle" class="text-2xl sm:text-3xl font-bold myanmar-text"></h2>
+                <p id="modalArtSummary" class="text-base font-semibold text-agri-700 dark:text-agri-400 bg-agri-50 dark:bg-agri-950/50 p-4 rounded-2xl border border-agri-200 dark:border-agri-900 myanmar-text"></p>
+                <div id="modalArtContent" class="text-slate-700 dark:text-slate-300 space-y-3 whitespace-pre-line myanmar-text text-base pt-2"></div>
+            </div>
+            <div class="p-4 sm:px-8 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex justify-end shrink-0">
+                <button onclick="closeArticleModal()" class="px-6 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 font-bold text-sm">
+                    ပိတ်မည်
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: EMAIL-RESTRICTED ADMIN LOGIN      -->
+    <!-- ========================================== -->
+    <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-6 relative">
+            <button onclick="closeAdminLoginModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 rounded-2xl bg-agri-100 dark:bg-agri-950 text-agri-600 dark:text-agri-400 flex items-center justify-center text-3xl mx-auto shadow-inner">
+                    <i class="fa-solid fa-user-lock"></i>
+                </div>
+                <h3 class="text-2xl font-bold">Admin Panel ဝင်ရောက်ရန်</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                    ခွင့်ပြုထားသော Admin Email တစ်ခုတည်းဖြင့်သာ ဝင်ရောက်စီမံခန့်ခွဲနိုင်ပါသည်။
+                </p>
+            </div>
+
+            <!-- Authorized Email Info Box -->
+            <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-xs space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-semibold text-slate-500 dark:text-slate-400">ခွင့်ပြုထားသော Admin Email:</span>
+                    <button type="button" onclick="toggleChangeEmailQuickBox()" class="text-agri-600 dark:text-agri-400 hover:underline font-bold">
+                        သင့် Email ပြောင်းရန်
+                    </button>
+                </div>
+                <div class="flex items-center justify-between bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <code id="loginModalAllowedEmailDisplay" class="font-mono font-bold text-agri-700 dark:text-agri-400 text-sm break-all">admin@agri.mm</code>
+                    <button type="button" onclick="fillAuthorizedEmail()" class="text-xs px-2.5 py-1 rounded-lg bg-agri-100 dark:bg-agri-900/60 text-agri-700 dark:text-agri-300 font-semibold hover:bg-agri-200 shrink-0 ml-2">
+                        ဖြည့်မည်
+                    </button>
+                </div>
+
+                <!-- Quick Custom Email Binder (So user can set their exact email right away) -->
+                <div id="quickEmailBindBox" class="hidden pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2">
+                    <label class="block text-[11px] text-slate-500 dark:text-slate-400">သင်အသုံးပြုလိုသော ကိုယ်ပိုင် Admin Email ကို ရိုက်ထည့်သတ်မှတ်ပါ-</label>
+                    <div class="flex gap-2">
+                        <input type="email" id="quickSetAdminEmailInput" placeholder="yourname@gmail.com" class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono">
+                        <button type="button" onclick="saveQuickAdminEmail()" class="px-3 py-1.5 rounded-lg bg-agri-600 text-white font-bold text-xs">သတ်မှတ်မည်</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Alert Inside Modal -->
+            <div id="loginErrorAlert" class="hidden p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-300 text-xs font-semibold flex items-start gap-2.5">
+                <i class="fa-solid fa-triangle-exclamation text-base mt-0.5"></i>
+                <span id="loginErrorText">ဝင်ရောက်ခွင့်မရှိပါ။ သတ်မှတ်ထားသော Admin Email မဟုတ်ပါ။</span>
+            </div>
+
+            <form onsubmit="attemptAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">Admin Email လိပ်စာ <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                        <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="email" id="adminLoginEmailInput" required placeholder="သတ်မှတ်ထားသော Email ထည့်ပါ..." class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-agri-500 text-sm font-mono">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">စကားဝှက် (Password / PIN)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="password" id="adminLoginPassInput" required value="admin123" placeholder="••••••••" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-agri-500 text-sm">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-agri-600 hover:bg-agri-700 text-white font-bold shadow-lg shadow-agri-600/25 transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    Admin Panel သို့ ဝင်မည်
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-10 mt-auto transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-seedling text-agri-600 dark:text-agri-400"></i>
+                <span class="font-bold text-slate-800 dark:text-slate-200">ရွှေတောင်သူ (Shwe Taung Thu)</span>
+                <span>© ၂၀၂၆ မြန်မာ့စိုက်ပျိုးရေး နည်းပညာဝဘ်ဆိုဒ်</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span>Dark / Light Mode စနစ်ပါဝင်သည်</span>
+                <span>•</span>
+                <button onclick="handleAdminButtonClick()" class="text-agri-600 dark:text-agri-400 hover:underline font-semibold">Admin Login</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application JavaScript -->
+    <script>
+        // ==========================================
+        // 1. STATE & INITIAL DATA (BURMESE AGRI DATA)
+        // ==========================================
+        let authorizedAdminEmail = "admin@agri.mm"; // Strictly restricted email address
+        let loggedInAdminEmail = null;
+        let currentCategoryFilter = "all";
+        let isDarkMode = false;
+
+        let articlesData = [
+            {
+                id: "art-1",
+                title: "မိုးစပါး အထွက်နှုန်းတိုးစေရန် စိုက်ပျိုးနည်းနှင့် မြေဩဇာကျွေးနည်းစနစ်",
+                category: "စပါး",
+                readTime: "၆ မိနစ် ဖတ်ရှုရန်",
+                image: "https://images.unsplash.com/photo-1536657464919-892534f60d6e?auto=format&fit=crop&w=800&q=80",
+                summary: "မိုးစပါးစိုက်ပျိုးရာတွင် မျိုးကောင်းမျိုးသန့် ရွေးချယ်ခြင်းမှစ၍ အပင်သက်တမ်းအလိုက် အချိုးကျ မြေဩဇာထည့်သွင်းနည်း အဆင့်ဆင့်။",
+                content: "၁။ မျိုးကောင်းမျိုးသန့် ရွေးချယ်ခြင်း\nဒေသရာသီဥတုနှင့် ကိုက်ညီပြီး ရောဂါဒဏ်ခံနိုင်ရည်ရှိသော မနော်သုခ၊ ဆင်းသုခ၊ ပေါ်ဆန်းရင် စသည့် မျိုးသန့်များကို ရွေးချယ်စိုက်ပျိုးပါ။ မျိုးစေ့မချမီ ဆားရည်စိမ်၍ အဖျင်းအမှော်များ ဖယ်ရှားပါ။\n\n၂။ မြေပြုပြင်ခြင်းနှင့် ပျိုးထောင်ခြင်း\nထယ်ရေးနက်နက်နှင့် ထွန်ရေးညက်ညက် ရရှိအောင် ပြုပြင်ပြီး မြေခံအဖြစ် သဘာဝမြေဆွေး သို့မဟုတ် နွားချေးဆွေးကို တစ်ဧကလျှင် လှည်း (၅-၁၀) စီးခန့် ထည့်သွင်းပါ။\n\n၃။ အပင်သက်တမ်းအလိုက် မြေဩဇာကျွေးခြင်း\n- အမြစ်စွဲချိန် (စိုက်ပြီး ၁၄ ရက်သား)၊ ပင်ပွားထွက်ချိန်နှင့် အနှံ့သန္ဓေတည်ချိန်တို့တွင် ယူရီးယားနှင့် ပိုတက်ရှ်မြေဩဇာများကို အချိုးကျ ခွဲ၍ ကျွေးပေးခြင်းဖြင့် အထွက်နှုန်း သိသာစွာ တိုးတက်စေပါသည်။"
+            },
+            {
+                id: "art-2",
+                title: "မတ်ပဲနှင့် ပဲတီစိမ်း သီးနှံများတွင် ကျရောက်တတ်သော အဝါရောင်မိုစေ့ဗိုင်းရပ်စ် ကာကွယ်နည်း",
+                category: "ပဲမျိုးစုံ",
+                readTime: "၅ မိနစ် ဖတ်ရှုရန်",
+                image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=800&q=80",
+                summary: "ဆောင်းသီးနှံ ပဲမျိုးစုံတွင် အဓိကအထွက်နှုန်းကျဆင်းစေသော ယင်ဖြူမှတစ်ဆင့် ကူးစက်သည့် အဝါရောင်ဗိုင်းရပ်စ်ရောဂါ ကာကွယ်နှိမ်နင်းနည်း။",
+                content: "ပဲမျိုးစုံစိုက်ခင်းများတွင် အရွက်များ အဝါရောင်ပြောင်းလဲပြီး အပင်ပုကျစ်သွားသည့် မိုစေ့ဗိုင်းရပ်စ်ရောဂါသည် ယင်ဖြူ (Whitefly) ပိုးမှတစ်ဆင့် ကူးစက်ပျံ့နှံ့ပါသည်။\n\nကာကွယ်နှိမ်နင်းရန် နည်းလမ်းများ -\n၁။ ရောဂါဒဏ်ခံနိုင်ရည်ရှိသော ပဲမျိုးသန့် (ဥပမာ - ရေဆင်း-၇၊ ရေဆင်း-၁၁) တို့ကို ရွေးချယ်စိုက်ပျိုးပါ။\n၂။ စိုက်ခင်းအတွင်း ရောဂါစတင်တွေ့ရှိရသော အပင်များကို ချက်ချင်းနုတ်ယူ၍ မီးရှို့ဖျက်ဆီးပါ။\n၃။ ယင်ဖြူပိုးကို ဖမ်းယူနိုင်ရန် အဝါရောင်ကော်ပြားထောင်ချောက်များ (Yellow Sticky Traps) ကို တစ်ဧကလျှင် (၁၅-၂၀) ခုခန့် စိုက်ထူထားပါ။\n၄။ တမာပိုးသတ်ဆေးကို (၇) ရက်တစ်ကြိမ် ပုံမှန်ဖျန်းပေးခြင်းဖြင့် ယင်ဖြူပိုးကျရောက်မှုကို သဘာဝနည်းဖြင့် လျှော့ချနိုင်ပါသည်။"
+            },
+            {
+                id: "art-3",
+                title: "ကုန်ကျစရိတ်သက်သာသော သဘာဝဘိုကာရှီ (Bokashi) မြေဆွေး အမြန်ပြုလုပ်နည်း",
+                category: "မြေဩဇာနှင့်ပိုးမွှား",
+                readTime: "၇ မိနစ် ဖတ်ရှုရန်",
+                image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=800&q=80",
+                summary: "ဓာတုမြေဩဇာဖိုး ကုန်ကျစရိတ်ချွေတာနိုင်ရန် လယ်ယာစွန့်ပစ်ပစ္စည်းများဖြင့် (၁၄) ရက်အတွင်း အသုံးပြုနိုင်သော ဘိုကာရှီမြေဆွေးပြုလုပ်နည်း။",
+                content: "ဘိုကာရှီ သဘာဝမြေဆွေးသည် မြေဆီလွှာအတွင်း အကျိုးပြုအဏုဇီဝပိုးမွှားများ ပွားများစေပြီး မြေသားဖွဲ့စည်းမှုကို ကောင်းမွန်စေပါသည်။\n\nလိုအပ်သော ကုန်ကြမ်းပစ္စည်းများ -\n- နွားချေးဆွေး သို့မဟုတ် ကြက်ချေး (၃) အိတ်\n- စပါးခွံ (သို့) စပါးခွံမီးသွေး (၃) အိတ်\n- ဖွဲနု (၁) အိတ်\n- EM အကျိုးပြုပိုးရည်နှင့် တင်လဲရည် (မိုလာစက်)\n\nပြုလုပ်ပုံအဆင့်ဆင့် -\n၁။ နွားချေး၊ စပါးခွံနှင့် ဖွဲနုတို့ကို သမအောင် ရောမွှေပါ။\n၂။ EM ပိုးရည်၊ တင်လဲရည်နှင့် ရေတို့ကို ရောစပ်ပြီး အစိုဓာတ် (၅၀%) ခန့်ရရှိအောင် ဖြန်းပေးပါ (လက်ဖြင့်ဆုပ်ကြည့်ပါက လုံးသွားပြီး ရေမထွက်ရပါ)။\n၃။ ပလတ်စတစ်အိတ် သို့မဟုတ် တာပေါ်လင်ဖြင့် လေလုံအောင်ဖုံးအုပ်ပြီး အရိပ်အောက်တွင် ထားပါ။ အပူချိန်လွန်ကဲပါက (၃) ရက်တစ်ကြိမ် အထက်အောက် လှန်ပေးပါ။ (၁၄) ရက်ပြည့်လျှင် စိုက်ခင်းများတွင် စတင်အသုံးပြုနိုင်ပါပြီ။"
+            },
+            {
+                id: "art-4",
+                title: "ခရမ်းချဉ်နှင့် ငရုတ်စိုက်ခင်းများတွင် ပင်ညှိုးရောဂါနှင့် အသီးပုပ်ရောဂါ ကာကွယ်နည်း",
+                category: "ဟင်းသီးဟင်းရွက်",
+                readTime: "၅ မိနစ် ဖတ်ရှုရန်",
+                image: "https://images.unsplash.com/photo-1592841200221-a6898f307baa?auto=format&fit=crop&w=800&q=80",
+                summary: "ဟင်းသီးဟင်းရွက်စိုက်တောင်သူများ အဓိကကြုံတွေ့ရသော မှိုနှင့် ဘက်တီးရီးယားကြောင့်ဖြစ်သည့် ပင်ညှိုးရောဂါ ထိန်းချုပ်နည်း။",
+                content: "ခရမ်းချဉ်နှင့် ငရုတ်ခင်းများတွင် ရေဝပ်ခြင်းနှင့် မြေချဉ်ငန်ဓာတ် မမျှတခြင်းတို့ကြောင့် ပင်ညှိုးရောဂါ အဖြစ်များပါသည်။\n\n၁။ ဘောင်မြင့်မြင့်တင်၍ ရေနုတ်မြောင်း ကောင်းမွန်အောင် ပြုလုပ်စိုက်ပျိုးပါ။\n၂။ မြေပြုပြင်ချိန်တွင် ထုံးမှုန့်နှင့် ထရိုင်ကိုဒါးမား (Trichoderma) အကျိုးပြုမှိုကို မြေခံတွင် ထည့်သွင်းပါ။\n၃။ အသီးထိပ်ပုပ်ရောဂါ မဖြစ်ပွားစေရန် ကယ်လ်စီယမ်နှင့် ဘိုရွန် ရွက်ဖျန်းမြေဩဇာကို ပန်းပွင့်ချိန်တွင် ပက်ဖျန်းပေးပါ။"
+            },
+            {
+                id: "art-5",
+                title: "စိန်တလုံးသရက် အရည်အသွေးမီ အသီးအိတ်စွပ်နည်းနှင့် ကိုင်းဖြတ်ပုံသွင်းနည်း",
+                category: "သစ်သီးဝလံ",
+                readTime: "၈ မိနစ် ဖတ်ရှုရန်",
+                image: "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=800&q=80",
+                summary: "ပြည်ပပို့ကုန်အဆင့်မီ သရက်သီးများ ရရှိစေရန် အသီးအိတ်စွပ်ချိန်နှင့် သီးထိုးယင်ပိုး ကာကွယ်နည်းစနစ်။",
+                content: "သရက်သီးများ အရောင်အသွေးလှပပြီး သီးထိုးယင်ပိုးနှင့် မှည့်ပြောက်စွန်းရောဂါ ကင်းစင်စေရန် အသီးအိတ်စွပ်ခြင်းသည် အထူးအရေးကြီးပါသည်။\n\n- အသီးအရွယ်အစား ကြက်ဥအရွယ် (သို့မဟုတ် အသီးတင်ပြီး ၄၅-၅၅ ရက်သား) တွင် အသီးညှာခိုင်မာသော အသီးများကို ချန်လှပ်၍ ကျန်အသီးများကို ခြွေပေးပါ။\n- အိတ်မစွပ်မီ မှိုသတ်ဆေးနှင့် ပိုးသတ်ဆေး တစ်ကြိမ် ပက်ဖျန်းပြီး ဆေးခြောက်သွေ့မှသာ နှစ်ထပ်အိတ် (အပြင်အညို၊ အတွင်းအနက်) ဖြင့် စနစ်တကျ အိတ်စွပ်ပါ။"
+            },
+            {
+                id: "art-6",
+                title: "ကြက်သွန်နီ ဆောင်းစိုက်ခင်း အထွက်တိုးစေရန် ရေသွင်းနည်းနှင့် ဥကြီးထွားစေသည့် နည်းစနစ်",
+                category: "ဟင်းသီးဟင်းရွက်",
+                readTime: "၄ မိနစ် ဖတ်ရှုရန်",
+                image: "https://images.unsplash.com/photo-1508747703725-719777637510?auto=format&fit=crop&w=800&q=80",
+                summary: "ကြက်သွန်နီ ဥအရွယ်အစားညီညာပြီး သိုလှောင်မှုခံနိုင်ရည်ရှိစေရန် ရေနှင့် မြေဩဇာ စီမံခန့်ခွဲပုံ။",
+                content: "ကြက်သွန်နီစိုက်ပျိုးရာတွင် အပင်သက်တမ်း ပထမပိုင်း၌ နိုက်ထရိုဂျင်ဓာတ် လိုအပ်သော်လည်း ဥဆင်းချိန်တွင် ပိုတက်ရှ်နှင့် ဆာလဖာဓာတ်ကို ပိုမိုကျွေးပေးရပါမည်။ မရိတ်သိမ်းမီ (၁၅) ရက်အလိုတွင် ရေဖြတ်ပေးခြင်းဖြင့် ကြက်သွန်ဥများ ပုပ်손မှုမရှိဘဲ ကာလရှည် သိုလှောင်နိုင်မည်ဖြစ်သည်။"
+            }
+        ];
+
+        let marketPricesData = [
+            { id: "mkt-1", crop: "မနော်သုခစပါး (အသစ်)", region: "ပဲခူး / ဧရာဝတီ", unit: "တင်း (၁၀၀)", price: "၂,၁၅၀,၀၀၀ ကျပ်", trend: "up" },
+            { id: "mkt-2", crop: "ရွှေဘိုပေါ်ဆန်းစပါး", region: "စစ်ကိုင်း (ရွှေဘို)", unit: "တင်း (၁၀၀)", price: "၃,၄၀၀,၀၀၀ ကျပ်", trend: "stable" },
+            { id: "mkt-3", crop: "မတ်ပဲ (FAQ / RC)", region: "ရန်ကုန် (ဘုရင့်နောင်)", unit: "၁ တန်", price: "၃,၂၈၀,၀၀၀ ကျပ်", trend: "up" },
+            { id: "mkt-4", crop: "ပဲတီစိမ်း (ရွှေဝါ)", region: "မန္တလေး ကုန်စည်ဒိုင်", unit: "၃ တင်းဝင် (၁ အိတ်)", price: "၂၄၅,၀၀၀ ကျပ်", trend: "up" },
+            { id: "mkt-5", crop: "ကြက်သွန်နီ (ဆိပ်ဖြူ)", region: "ဘုရင့်နောင် ကုန်စည်ဒိုင်", unit: "၁ ပိဿာ", price: "၃,၂၀၀ ကျပ်", trend: "down" },
+            { id: "mkt-6", crop: "အာလူး (အောင်ပန်း A1)", region: "ရှမ်းပြည်နယ် (အောင်ပန်း)", unit: "၁ ပိဿာ", price: "၄,၁၀၀ ကျပ်", trend: "stable" }
+        ];
+
+        let inquiriesData = [
+            {
+                id: "inq-1",
+                name: "ဦးကျော်ဇင်",
+                phone: "၀၉-၄၂၁၀၀၉၈၇၆",
+                location: "ဧရာဝတီတိုင်း၊ ဟင်္သာတမြို့နယ်",
+                crop: "စပါး",
+                message: "မိုးစပါးခင်း စိုက်ပြီး ရက် (၄၀) သားမှာ အရွက်ဖျားတွေ နီဝါရောင်သန်းပြီး ပင်ပွားနည်းနေလို့ ဘာမြေဩဇာ ဖြည့်စွက်ကျွေးသင့်ပါသလဲခင်ဗျာ။",
+                reply: "",
+                replyDate: "",
+                status: "pending",
+                date: "ယနေ့ နံနက် ၈:၃၀"
+            },
+            {
+                id: "inq-2",
+                name: "ဒေါ်ခင်မာကြည်",
+                phone: "၀၉-၇၉၈၁၁၂၂၃၃",
+                location: "မကွေးတိုင်း၊ ပခုက္ကူမြို့နယ်",
+                crop: "ပဲမျိုးစုံ",
+                message: "ပဲတီစိမ်းခင်းမှာ အပွင့်စပွင့်ချိန် ပွင့်ထွေးပိုး ကျချင်နေလို့ သဘာဝပိုးသတ်ဆေးနဲ့ ဘယ်လိုကာကွယ်ရမလဲ သိချင်ပါတယ်။",
+                reply: "ပဲတီစိမ်း အပွင့်စပွင့်ချိန် ပွင့်ထွေးပိုး (Maruca pod borer) ကာကွယ်ရန် တမာပိုးသတ်ဆေး (Neem Oil) ကို ရေ (၄) ဂါလန်ပုံးတစ်ပုံးလျှင် ဆေး (၃-၄) ဇွန်းနှုန်းဖြင့် ညနေပိုင်းတွင် ပက်ဖျန်းပေးပါ။ ထို့အပြင် စိုက်ခင်းအတွင်း ပေါင်းမြက်ရှင်းလင်းထားပြီး ငှက်နားတိုင်များ စိုက်ထူပေးခြင်းဖြင့် သဘာဝနည်းဖြင့် ထိရောက်စွာ နှိမ်နင်းနိုင်ပါသည်။",
+                replyDate: "ယနေ့ နံနက် ၉:၁၅",
+                status: "answered",
+                date: "မနေ့က ညနေ ၄:၁၅"
+            }
+        ];
+
+        let publicQaFilter = "all";
+        const STORAGE_KEY_INQUIRIES = "shwe_taung_thu_inquiries_v1";
+        const STORAGE_KEY_ARTICLES = "shwe_taung_thu_articles_v1";
+        const STORAGE_KEY_MARKET = "shwe_taung_thu_market_v1";
+        const STORAGE_KEY_THEME = "shwe_taung_thu_theme_v1";
+        const STORAGE_KEY_ADMIN_EMAIL = "shwe_taung_thu_admin_email_v1";
+
+        function loadFromLocalStorage() {
+            try {
+                const savedInq = localStorage.getItem(STORAGE_KEY_INQUIRIES);
+                if (savedInq) inquiriesData = JSON.parse(savedInq);
+
+                const savedArt = localStorage.getItem(STORAGE_KEY_ARTICLES);
+                if (savedArt) articlesData = JSON.parse(savedArt);
+
+                const savedMkt = localStorage.getItem(STORAGE_KEY_MARKET);
+                if (savedMkt) marketPricesData = JSON.parse(savedMkt);
+
+                const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+                if (savedTheme === "dark") isDarkMode = true;
+
+                const savedEmail = localStorage.getItem(STORAGE_KEY_ADMIN_EMAIL);
+                if (savedEmail) authorizedAdminEmail = savedEmail;
+            } catch (err) {
+                console.error("Storage load error:", err);
+            }
+        }
+
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(inquiriesData));
+                localStorage.setItem(STORAGE_KEY_ARTICLES, JSON.stringify(articlesData));
+                localStorage.setItem(STORAGE_KEY_MARKET, JSON.stringify(marketPricesData));
+                localStorage.setItem(STORAGE_KEY_THEME, isDarkMode ? "dark" : "light");
+                localStorage.setItem(STORAGE_KEY_ADMIN_EMAIL, authorizedAdminEmail);
+            } catch (err) {
+                console.error("Storage save error:", err);
+            }
+        }
+
+        // ==========================================
+        // 2. DARK MODE / LIGHT MODE MANAGEMENT
+        // ==========================================
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            applyThemeUI();
+            saveToLocalStorage();
+            showToast(isDarkMode ? "Dark Mode သို့ ပြောင်းလဲလိုက်ပါပြီ" : "Light Mode သို့ ပြောင်းလဲလိုက်ပါပြီ", "info");
+        }
+
+        function applyThemeUI() {
+            const htmlEl = document.documentElement;
+            const themeIcon = document.getElementById("themeIcon");
+            const themeText = document.getElementById("themeText");
+
+            if (isDarkMode) {
+                htmlEl.classList.add("dark");
+                themeIcon.className = "fa-solid fa-sun text-amber-400 text-base";
+                themeText.textContent = "Light Mode";
+            } else {
+                htmlEl.classList.remove("dark");
+                themeIcon.className = "fa-solid fa-moon text-slate-700 text-base";
+                themeText.textContent = "Dark Mode";
+            }
+        }
+
+        // ==========================================
+        // 3. PUBLIC RENDERING FUNCTIONS
+        // ==========================================
+        function setCategoryFilter(category) {
+            currentCategoryFilter = category;
+            document.querySelectorAll(".cat-btn").forEach(btn => {
+                if (btn.getAttribute("data-cat") === category) {
+                    btn.className = "cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-agri-600 text-white shadow-sm transition-all";
+                } else {
+                    btn.className = "cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-agri-500 transition-all";
+                }
+            });
+            renderArticles();
+        }
+
+        function renderArticles() {
+            const searchVal = (document.getElementById("articleSearchInput")?.value || "").trim().toLowerCase();
+            const grid = document.getElementById("articlesGrid");
+            const statArticlesCount = document.getElementById("statArticlesCount");
+            if (statArticlesCount) statArticlesCount.textContent = articlesData.length + "+";
+
+            const filtered = articlesData.filter(art => {
+                const matchCat = currentCategoryFilter === "all" || art.category === currentCategoryFilter;
+                const matchSearch = art.title.toLowerCase().includes(searchVal) ||
+                                    art.summary.toLowerCase().includes(searchVal) ||
+                                    art.category.toLowerCase().includes(searchVal);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8">
+                        <i class="fa-solid fa-seedling text-4xl text-slate-400 mb-3"></i>
+                        <p class="text-lg font-bold">ရှာဖွေထားသော စိုက်ပျိုးရေးဆောင်းပါး မတွေ့ရှိပါ</p>
+                        <p class="text-sm text-slate-500 mt-1">အခြားသီးနှံအမည်ဖြင့် ပြန်လည်ရှာဖွေကြည့်ပါ။</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(art => `
+                <article class="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                    <div class="relative h-52 bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                        <img src="${art.image || 'https://placehold.co/600x400/166534/ffffff?text=Agri+Myanmar'}" alt="${art.title}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" onerror="this.src='https://placehold.co/600x400/166534/ffffff?text=Shwe+Taung+Thu'">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-agri-600/95 text-white text-xs font-bold shadow">
+                            ${art.category}
+                        </span>
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col justify-between space-y-4">
+                        <div class="space-y-2.5">
+                            <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                                <i class="fa-regular fa-clock"></i> ${art.readTime}
+                            </div>
+                            <h3 class="text-lg font-bold leading-snug hover:text-agri-600 dark:hover:text-agri-400 cursor-pointer myanmar-text" onclick="openArticleModal('${art.id}')">
+                                ${art.title}
+                            </h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 myanmar-text">
+                                ${art.summary}
+                            </p>
+                        </div>
+                        <button onclick="openArticleModal('${art.id}')" class="w-full py-2.5 px-4 rounded-xl bg-agri-50 dark:bg-slate-800 hover:bg-agri-600 hover:text-white dark:hover:bg-agri-600 text-agri-700 dark:text-agri-400 font-bold text-sm transition-all flex items-center justify-center gap-2">
+                            <span>အပြည့်အစုံဖတ်ရန်</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                    </div>
+                </article>
+            `).join("");
+        }
+
+        function openArticleModal(id) {
+            const art = articlesData.find(a => a.id === id);
+            if (!art) return;
+            document.getElementById("modalArtImage").src = art.image || "https://placehold.co/800x450/166534/ffffff?text=Shwe+Taung+Thu";
+            document.getElementById("modalArtCategory").textContent = art.category;
+            document.getElementById("modalArtReadTime").textContent = art.readTime;
+            document.getElementById("modalArtTitle").textContent = art.title;
+            document.getElementById("modalArtSummary").textContent = art.summary;
+            document.getElementById("modalArtContent").textContent = art.content;
+            document.getElementById("articleDetailModal").classList.remove("hidden");
+        }
+
+        function closeArticleModal() {
+            document.getElementById("articleDetailModal").classList.add("hidden");
+        }
+
+        function renderMarketPrices() {
+            const tbody = document.getElementById("publicMarketTableBody");
+            const statCropsCount = document.getElementById("statCropsCount");
+            if (statCropsCount) statCropsCount.textContent = marketPricesData.length + "+";
+
+            tbody.innerHTML = marketPricesData.map(item => {
+                let trendBadge = "";
+                if (item.trend === "up") {
+                    trendBadge = `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-arrow-trend-up"></i> ဈေးတက်</span>`;
+                } else if (item.trend === "down") {
+                    trendBadge = `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-400"><i class="fa-solid fa-arrow-trend-down"></i> ဈေးကျ</span>`;
+                } else {
+                    trendBadge = `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"><i class="fa-solid fa-minus"></i> ဈေးငြိမ်</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                        <td class="py-4 px-6 font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-agri-500"></span>
+                            ${item.crop}
+                        </td>
+                        <td class="py-4 px-6 text-slate-600 dark:text-slate-300">${item.region}</td>
+                        <td class="py-4 px-6 text-slate-600 dark:text-slate-300">${item.unit}</td>
+                        <td class="py-4 px-6 font-bold text-agri-700 dark:text-agri-400">${item.price}</td>
+                        <td class="py-4 px-6">${trendBadge}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function submitInquiry(e) {
+            e.preventDefault();
+            const newInq = {
+                id: "inq-" + Date.now(),
+                name: document.getElementById("inqName").value.trim(),
+                phone: document.getElementById("inqPhone").value.trim(),
+                location: document.getElementById("inqLocation").value.trim() || "မဖော်ပြထားပါ",
+                crop: document.getElementById("inqCrop").value,
+                message: document.getElementById("inqMessage").value.trim(),
+                reply: "",
+                replyDate: "",
+                status: "pending",
+                date: "ယခုလေးတင်"
+            };
+            inquiriesData.unshift(newInq);
+            saveToLocalStorage();
+            document.getElementById("farmerInquiryForm").reset();
+            renderPublicQAList();
+            renderAdminInquiries();
+            showToast("သင့်မေးခွန်းကို ပေးပို့ပြီးပါပြီ။ Admin ဖြေကြားပြီးပါက အောက်ဘက် အမေး/အဖြေ ကဏ္ဍတွင် ဖတ်ရှုနိုင်ပါသည်။", "success");
+        }
+
+        function setPublicQaFilter(filter) {
+            publicQaFilter = filter;
+            document.querySelectorAll(".qa-filter-btn").forEach(btn => {
+                if (btn.getAttribute("data-qafilter") === filter) {
+                    btn.className = "qa-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-agri-600 text-white shadow-sm transition-all";
+                } else {
+                    btn.className = "qa-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-agri-600 transition-all";
+                }
+            });
+            renderPublicQAList();
+        }
+
+        function renderPublicQAList() {
+            const container = document.getElementById("publicQAList");
+            if (!container) return;
+
+            const searchVal = (document.getElementById("publicQaSearchInput")?.value || "").trim().toLowerCase();
+
+            const filtered = inquiriesData.filter(item => {
+                const matchesStatus = publicQaFilter === "all" || item.status === publicQaFilter;
+                const matchesSearch =
+                    item.name.toLowerCase().includes(searchVal) ||
+                    item.crop.toLowerCase().includes(searchVal) ||
+                    item.location.toLowerCase().includes(searchVal) ||
+                    item.message.toLowerCase().includes(searchVal) ||
+                    (item.reply && item.reply.toLowerCase().includes(searchVal));
+                return matchesStatus && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-10 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6">
+                        <i class="fa-regular fa-comment-dots text-3xl text-slate-400 mb-2"></i>
+                        <p class="font-bold text-base">ရှာဖွေထားသော အမေး/အဖြေ မတွေ့ရှိပါ</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(inq => {
+                const isAnswered = inq.status === "answered" && inq.reply && inq.reply.trim() !== "";
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <!-- Farmer Header -->
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-full bg-agri-100 dark:bg-agri-950 text-agri-700 dark:text-agri-400 flex items-center justify-center font-bold text-sm">
+                                        <i class="fa-solid fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-bold text-sm sm:text-base">${inq.name}</span>
+                                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-agri-100 dark:bg-agri-950 text-agri-700 dark:text-agri-400">${inq.crop}</span>
+                                        </div>
+                                        <p class="text-xs text-slate-400">${inq.location} • ${inq.date}</p>
+                                    </div>
+                                </div>
+
+                                ${isAnswered
+                                    ? `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">✅ ဖြေကြားပြီး</span>`
+                                    : `<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">⏳ စိစစ်ဆဲ</span>`
+                                }
+                            </div>
+
+                            <!-- Farmer Question -->
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
+                                <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">မေးမြန်းချက် -</p>
+                                <p class="text-sm text-slate-800 dark:text-slate-200 myanmar-text">${inq.message}</p>
+                            </div>
+                        </div>
+
+                        <!-- Official Admin Reply Box -->
+                        ${isAnswered ? `
+                            <div class="p-4 rounded-2xl bg-gradient-to-br from-agri-50 to-emerald-50/70 dark:from-agri-950/80 dark:to-slate-900 border border-agri-200 dark:border-agri-800/80 space-y-1.5">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold text-agri-700 dark:text-agri-400 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-user-shield"></i> ပညာရှင် / Admin ၏ အကြံပြုဖြေကြားချက်
+                                    </span>
+                                    <span class="text-slate-400">${inq.replyDate || "ဖြေကြားပြီး"}</span>
+                                </div>
+                                <p class="text-sm text-slate-800 dark:text-slate-100 myanmar-text leading-relaxed">${inq.reply}</p>
+                            </div>
+                        ` : `
+                            <div class="px-4 py-2.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-dashed border-amber-300 dark:border-amber-800/60 text-xs text-amber-700 dark:text-amber-400 flex items-center gap-2">
+                                <i class="fa-regular fa-hourglass-half"></i>
+                                <span>စိုက်ပျိုးရေးပညာရှင်မှ စိစစ်ဖြေကြားပေးရန် စောင့်ဆိုင်းနေပါသည်။</span>
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // ==========================================
+        // 4. EMAIL-RESTRICTED ADMIN AUTHENTICATION
+        // ==========================================
+        function handleAdminButtonClick() {
+            if (loggedInAdminEmail && loggedInAdminEmail.toLowerCase() === authorizedAdminEmail.toLowerCase()) {
+                switchMainView('admin');
+            } else {
+                openAdminLoginModal();
+            }
+        }
+
+        function openAdminLoginModal() {
+            document.getElementById("loginModalAllowedEmailDisplay").textContent = authorizedAdminEmail;
+            document.getElementById("loginErrorAlert").classList.add("hidden");
+            document.getElementById("adminLoginModal").classList.remove("hidden");
+        }
+
+        function closeAdminLoginModal() {
+            document.getElementById("adminLoginModal").classList.add("hidden");
+        }
+
+        function fillAuthorizedEmail() {
+            document.getElementById("adminLoginEmailInput").value = authorizedAdminEmail;
+            document.getElementById("loginErrorAlert").classList.add("hidden");
+        }
+
+        function toggleChangeEmailQuickBox() {
+            const box = document.getElementById("quickEmailBindBox");
+            box.classList.toggle("hidden");
+            if (!box.classList.contains("hidden")) {
+                document.getElementById("quickSetAdminEmailInput").value = authorizedAdminEmail;
+            }
+        }
+
+        function saveQuickAdminEmail() {
+            const val = document.getElementById("quickSetAdminEmailInput").value.trim().toLowerCase();
+            if (!val || !val.includes("@")) {
+                showToast("မှန်ကန်သော Email လိပ်စာ ရိုက်ထည့်ပေးပါ", "error");
+                return;
+            }
+            authorizedAdminEmail = val;
+            saveToLocalStorage();
+            document.getElementById("loginModalAllowedEmailDisplay").textContent = authorizedAdminEmail;
+            document.getElementById("adminLoginEmailInput").value = authorizedAdminEmail;
+            document.getElementById("quickEmailBindBox").classList.add("hidden");
+            document.getElementById("loginErrorAlert").classList.add("hidden");
+            showToast(`Admin ဝင်ခွင့်ကို (${authorizedAdminEmail}) တစ်ခုတည်းသာ ဝင်ရောက်နိုင်အောင် သတ်မှတ်လိုက်ပါပြီ`, "success");
+        }
+
+        function attemptAdminLogin(e) {
+            e.preventDefault();
+            const enteredEmail = document.getElementById("adminLoginEmailInput").value.trim().toLowerCase();
+            const errorBox = document.getElementById("loginErrorAlert");
+            const errorText = document.getElementById("loginErrorText");
+
+            // Strict Email Match Enforcement
+            if (enteredEmail !== authorizedAdminEmail.toLowerCase()) {
+                errorText.innerHTML = `ဝင်ရောက်ခွင့်မရှိပါ (Access Denied)! <strong>${enteredEmail}</strong> သည် ခွင့်ပြုထားသော Admin Email မဟုတ်ပါ။ <strong>${authorizedAdminEmail}</strong> ဖြင့်သာ ဝင်ရောက်နိုင်ပါသည်။`;
+                errorBox.classList.remove("hidden");
+                showToast("ခွင့်ပြုထားသော Admin Email မဟုတ်ပါ!", "error");
+                return;
+            }
+
+            // Authorized!
+            loggedInAdminEmail = enteredEmail;
+            errorBox.classList.add("hidden");
+            closeAdminLoginModal();
+            switchMainView("admin");
+            showToast(`Admin အဖြစ် (${loggedInAdminEmail}) ဖြင့် အောင်မြင်စွာ ဝင်ရောက်ပါပြီ`, "success");
+        }
+
+        function logoutAdmin() {
+            loggedInAdminEmail = null;
+            document.getElementById("adminBtnText").textContent = "Admin Panel";
+            switchMainView("public");
+            showToast("Admin စနစ်မှ ထွက်လိုက်ပါပြီ", "info");
+        }
+
+        function updateAuthorizedAdminEmail(e) {
+            e.preventDefault();
+            const newEmail = document.getElementById("newAllowedAdminEmailInput").value.trim().toLowerCase();
+            if (!newEmail) return;
+
+            authorizedAdminEmail = newEmail;
+            loggedInAdminEmail = newEmail;
+            saveToLocalStorage();
+            document.getElementById("currentLoggedInAdminEmail").textContent = authorizedAdminEmail;
+            document.getElementById("securityCurrentAllowedEmail").textContent = authorizedAdminEmail;
+            document.getElementById("newAllowedAdminEmailInput").value = "";
+            showToast(`Admin Panel ဝင်ခွင့်ကို (${authorizedAdminEmail}) တစ်ခုတည်းအတွက်သာ ပြောင်းလဲသတ်မှတ်ပြီးပါပြီ`, "success");
+        }
+
+        // ==========================================
+        // 5. ADMIN DASHBOARD OPERATIONS
+        // ==========================================
+        function switchMainView(view) {
+            const publicView = document.getElementById("publicView");
+            const adminView = document.getElementById("adminView");
+            const adminBtnText = document.getElementById("adminBtnText");
+
+            if (view === "admin") {
+                if (!loggedInAdminEmail || loggedInAdminEmail.toLowerCase() !== authorizedAdminEmail.toLowerCase()) {
+                    openAdminLoginModal();
+                    return;
+                }
+                publicView.classList.add("hidden");
+                adminView.classList.remove("hidden");
+                adminBtnText.textContent = "Dashboard";
+                document.getElementById("currentLoggedInAdminEmail").textContent = loggedInAdminEmail;
+                document.getElementById("securityCurrentAllowedEmail").textContent = authorizedAdminEmail;
+                renderAdminAll();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            } else {
+                adminView.classList.add("hidden");
+                publicView.classList.remove("hidden");
+                renderArticles();
+                renderMarketPrices();
+                renderPublicQAList();
+            }
+        }
+
+        function switchAdminTab(tabName) {
+            const tabs = ["articles", "market", "inquiries", "security"];
+            tabs.forEach(t => {
+                const el = document.getElementById("adminTab-" + t);
+                const btn = document.getElementById("tabBtn-" + t);
+                if (t === tabName) {
+                    el.classList.remove("hidden");
+                    btn.className = "admin-tab-btn px-5 py-2.5 rounded-xl font-bold text-sm bg-agri-600 text-white shadow-sm flex items-center gap-2";
+                } else {
+                    el.classList.add("hidden");
+                    btn.className = "admin-tab-btn px-5 py-2.5 rounded-xl font-bold text-sm bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 flex items-center gap-2";
+                }
+            });
+        }
+
+        function renderAdminAll() {
+            renderAdminArticles();
+            renderAdminMarket();
+            renderAdminInquiries();
+        }
+
+        // Admin Articles CRUD
+        function renderAdminArticles() {
+            const container = document.getElementById("adminArticlesList");
+            container.innerHTML = articlesData.map(art => `
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-agri-100 dark:bg-agri-950 text-agri-700 dark:text-agri-400">${art.category}</span>
+                            <span class="text-xs text-slate-400">${art.readTime}</span>
+                        </div>
+                        <h4 class="font-bold text-sm sm:text-base">${art.title}</h4>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="editArticle('${art.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-pen-to-square"></i> ပြင်ရန်
+                        </button>
+                        <button onclick="deleteArticle('${art.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-trash"></i> ဖျက်ရန်
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function saveArticle(e) {
+            e.preventDefault();
+            const editId = document.getElementById("editArticleId").value;
+            const articleObj = {
+                id: editId || "art-" + Date.now(),
+                title: document.getElementById("artTitle").value.trim(),
+                category: document.getElementById("artCategory").value,
+                readTime: document.getElementById("artReadTime").value.trim() || "၅ မိနစ် ဖတ်ရှုရန်",
+                image: document.getElementById("artImage").value.trim() || "https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=800&q=80",
+                summary: document.getElementById("artSummary").value.trim(),
+                content: document.getElementById("artContent").value.trim()
+            };
+
+            if (editId) {
+                const idx = articlesData.findIndex(a => a.id === editId);
+                if (idx !== -1) articlesData[idx] = articleObj;
+                showToast("ဆောင်းပါးကို ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ", "success");
+            } else {
+                articlesData.unshift(articleObj);
+                showToast("ဆောင်းပါးအသစ် တင်ပြီးပါပြီ", "success");
+            }
+
+            saveToLocalStorage();
+            resetArticleForm();
+            renderAdminArticles();
+            renderArticles();
+        }
+
+        function editArticle(id) {
+            const art = articlesData.find(a => a.id === id);
+            if (!art) return;
+            document.getElementById("editArticleId").value = art.id;
+            document.getElementById("artTitle").value = art.title;
+            document.getElementById("artCategory").value = art.category;
+            document.getElementById("artReadTime").value = art.readTime;
+            document.getElementById("artImage").value = art.image;
+            document.getElementById("artSummary").value = art.summary;
+            document.getElementById("artContent").value = art.content;
+            document.getElementById("articleFormTitle").innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-500"></i> ဆောင်းပါး ပြင်ဆင်ရန်`;
+        }
+
+        function resetArticleForm() {
+            document.getElementById("adminArticleForm").reset();
+            document.getElementById("editArticleId").value = "";
+            document.getElementById("articleFormTitle").innerHTML = `<i class="fa-solid fa-plus-circle text-agri-600"></i> စိုက်ပျိုးရေးဆောင်းပါး အသစ်တင်ရန်`;
+        }
+
+        function deleteArticle(id) {
+            articlesData = articlesData.filter(a => a.id !== id);
+            saveToLocalStorage();
+            renderAdminArticles();
+            renderArticles();
+            showToast("ဆောင်းပါးကို ဖျက်လိုက်ပါပြီ", "info");
+        }
+
+        // Admin Market Prices CRUD
+        function renderAdminMarket() {
+            const tbody = document.getElementById("adminMarketTableBody");
+            tbody.innerHTML = marketPricesData.map(item => `
+                <tr>
+                    <td class="py-3 px-3 font-bold">${item.crop}</td>
+                    <td class="py-3 px-3">${item.region}</td>
+                    <td class="py-3 px-3">${item.unit}</td>
+                    <td class="py-3 px-3 font-bold text-agri-600 dark:text-agri-400">${item.price}</td>
+                    <td class="py-3 px-3">${item.trend === 'up' ? '▲ ဈေးတက်' : item.trend === 'down' ? '▼ ဈေးကျ' : '▬ ဈေးငြိမ်'}</td>
+                    <td class="py-3 px-3 text-right space-x-1">
+                        <button onclick="editMarketPrice('${item.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-bold">ပြင်ရန်</button>
+                        <button onclick="deleteMarketPrice('${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-bold">ဖျက်ရန်</button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function saveMarketPrice(e) {
+            e.preventDefault();
+            const editId = document.getElementById("editMarketId").value;
+            const mktObj = {
+                id: editId || "mkt-" + Date.now(),
+                crop: document.getElementById("mktCrop").value.trim(),
+                region: document.getElementById("mktRegion").value.trim(),
+                unit: document.getElementById("mktUnit").value.trim(),
+                price: document.getElementById("mktPrice").value.trim(),
+                trend: document.getElementById("mktTrend").value
+            };
+
+            if (editId) {
+                const idx = marketPricesData.findIndex(m => m.id === editId);
+                if (idx !== -1) marketPricesData[idx] = mktObj;
+                showToast("သီးနှံပေါက်ဈေးကို ပြင်ဆင်ပြီးပါပြီ", "success");
+            } else {
+                marketPricesData.unshift(mktObj);
+                showToast("သီးနှံပေါက်ဈေးအသစ် ထည့်သွင်းပြီးပါပြီ", "success");
+            }
+
+            saveToLocalStorage();
+            resetMarketForm();
+            renderAdminMarket();
+            renderMarketPrices();
+        }
+
+        function editMarketPrice(id) {
+            const item = marketPricesData.find(m => m.id === id);
+            if (!item) return;
+            document.getElementById("editMarketId").value = item.id;
+            document.getElementById("mktCrop").value = item.crop;
+            document.getElementById("mktRegion").value = item.region;
+            document.getElementById("mktUnit").value = item.unit;
+            document.getElementById("mktPrice").value = item.price;
+            document.getElementById("mktTrend").value = item.trend;
+        }
+
+        function resetMarketForm() {
+            document.getElementById("adminMarketForm").reset();
+            document.getElementById("editMarketId").value = "";
+        }
+
+        function deleteMarketPrice(id) {
+            marketPricesData = marketPricesData.filter(m => m.id !== id);
+            saveToLocalStorage();
+            renderAdminMarket();
+            renderMarketPrices();
+            showToast("သီးနှံပေါက်ဈေးကို ဖျက်လိုက်ပါပြီ", "info");
+        }
+
+        // Admin Inquiries Management (With Direct Reply Input Box)
+        function renderAdminInquiries() {
+            const list = document.getElementById("adminInquiriesList");
+            const badge = document.getElementById("inquiryBadgeCount");
+            const pendingCount = inquiriesData.filter(i => i.status !== "answered").length;
+            if (badge) badge.textContent = pendingCount > 0 ? pendingCount : inquiriesData.length;
+
+            if (inquiriesData.length === 0) {
+                list.innerHTML = `<p class="text-slate-500 text-sm">လက်ရှိတွင် မေးမြန်းချက် မရှိသေးပါ။</p>`;
+                return;
+            }
+
+            list.innerHTML = inquiriesData.map(inq => {
+                const hasReply = inq.reply && inq.reply.trim() !== "";
+                return `
+                <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <span class="font-bold text-base">${inq.name}</span>
+                            <span class="text-xs px-2.5 py-0.5 rounded-full bg-agri-100 dark:bg-agri-950 text-agri-700 dark:text-agri-400 font-bold">${inq.crop}</span>
+                            <span class="text-xs text-slate-400">${inq.date}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-3 py-1 rounded-xl text-xs font-bold ${inq.status === 'answered' ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/20 text-amber-600 dark:text-amber-400'}">
+                                ${inq.status === 'answered' ? '✅ ဖြေကြားပြီး' : '⏳ စိစစ်ဆဲ'}
+                            </span>
+                            <button onclick="deleteInquiry('${inq.id}')" title="မေးခွန်းဖျက်ရန်" class="p-2 rounded-lg text-rose-500 hover:bg-rose-500/10 transition-colors">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        <i class="fa-solid fa-phone mr-1"></i> ${inq.phone} &nbsp;|&nbsp; <i class="fa-solid fa-location-dot mr-1"></i> ${inq.location}
+                    </p>
+                    <div class="text-sm bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700 myanmar-text">
+                        <span class="text-xs font-bold text-slate-400 block mb-1">တောင်သူ၏ မေးခွန်း -</span>
+                        ${inq.message}
+                    </div>
+
+                    <!-- Admin Reply Box -->
+                    <div class="pt-2 border-t border-slate-200 dark:border-slate-700/80 space-y-2.5">
+                        <label class="block text-xs font-bold text-agri-700 dark:text-agri-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-reply"></i>
+                            ${hasReply ? "ပြန်လည်ဖြေကြားထားသော အဖြေ (ပြင်ဆင်နိုင်သည်)" : "တောင်သူထံ အဖြေပြန်ရေးသားပေးရန်"}
+                        </label>
+                        <textarea id="replyInput-${inq.id}" rows="3" placeholder="စိုက်ပျိုးရေးဆိုင်ရာ အကြံပြုဖြေကြားချက်ကို ဤနေရာတွင် ရေးသားပါ..." class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-agri-500 text-sm myanmar-text">${inq.reply || ""}</textarea>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs text-slate-400">
+                                ${hasReply ? `နောက်ဆုံးဖြေကြားချိန်: ${inq.replyDate || "ယနေ့"}` : "အဖြေပို့လိုက်ပါက ဝဘ်ဆိုဒ် ပင်မစာမျက်နှာတွင် တိုက်ရိုက်ပေါ်ပါမည်။"}
+                            </span>
+                            <div class="flex items-center gap-2">
+                                ${hasReply ? `
+                                    <button type="button" onclick="clearInquiryReply('${inq.id}')" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-xs font-bold transition-all">
+                                        အဖြေဖျက်မည်
+                                    </button>
+                                ` : ""}
+                                <button type="button" onclick="submitInquiryReply('${inq.id}')" class="px-5 py-2 rounded-xl bg-agri-600 hover:bg-agri-700 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                    ${hasReply ? "အဖြေပြင်ဆင်သိမ်းဆည်းမည်" : "အဖြေပို့မည်"}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join("");
+        }
+
+        function submitInquiryReply(id) {
+            const inq = inquiriesData.find(i => i.id === id);
+            if (!inq) return;
+
+            const textarea = document.getElementById(`replyInput-${id}`);
+            const replyText = textarea ? textarea.value.trim() : "";
+
+            if (!replyText) {
+                showToast("ကျေးဇူးပြု၍ အဖြေစာသား အရင်ရေးသားပေးပါ", "error");
+                return;
+            }
+
+            inq.reply = replyText;
+            inq.replyDate = "ယခုလေးတင်";
+            inq.status = "answered";
+
+            saveToLocalStorage();
+            renderAdminInquiries();
+            renderPublicQAList();
+            showToast("အဖြေကို သိမ်းဆည်းပြီး ဝဘ်ဆိုဒ် ပင်မစာမျက်နှာတွင် တင်ပေးလိုက်ပါပြီ!", "success");
+        }
+
+        function clearInquiryReply(id) {
+            const inq = inquiriesData.find(i => i.id === id);
+            if (!inq) return;
+            inq.reply = "";
+            inq.replyDate = "";
+            inq.status = "pending";
+            saveToLocalStorage();
+            renderAdminInquiries();
+            renderPublicQAList();
+            showToast("အဖြေကို ဖျက်လိုက်ပြီး စိစစ်ဆဲ အခြေအနေသို့ ပြန်ပြောင်းလိုက်ပါပြီ", "info");
+        }
+
+        function deleteInquiry(id) {
+            inquiriesData = inquiriesData.filter(i => i.id !== id);
+            saveToLocalStorage();
+            renderAdminInquiries();
+            renderPublicQAList();
+            showToast("မေးခွန်းကို ဖျက်လိုက်ပါပြီ", "info");
+        }
+
+        // ==========================================
+        // 6. UI UTILITIES (MOBILE MENU & TOAST)
+        // ==========================================
+        function toggleMobileMenu() {
+            const menu = document.getElementById("mobileMenu");
+            menu.classList.toggle("hidden");
+        }
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            const colors = {
+                success: "bg-agri-600 text-white border-agri-500",
+                error: "bg-rose-600 text-white border-rose-500",
+                info: "bg-slate-800 dark:bg-slate-700 text-white border-slate-600"
+            };
+            const icons = {
+                success: "fa-circle-check",
+                error: "fa-triangle-exclamation",
+                info: "fa-circle-info"
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border ${colors[type]} text-sm font-semibold transition-all duration-300`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type]} text-lg shrink-0"></i>
+                <span class="myanmar-text">${message}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(10px)";
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Initialize Website on Load
+        window.onload = function () {
+            loadFromLocalStorage();
+            applyThemeUI();
+            renderArticles();
+            renderMarketPrices();
+            renderPublicQAList();
+            renderAdminInquiries();
+        };
+    </script>
+</body>
+</html>
